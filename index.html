@@ -507,7 +507,7 @@
     <!-- JAMB Footer / Countdown -->
     <div class="jamb-footer">
         <div class="jamb-logo-container">
-            <img src="https://upload.wikimedia.org/wikipedia/en/9/9f/Joint_Admissions_and_Matriculation_Board_logo.png" alt="JAMB Logo" class="jamb-logo-img">
+            <img src="jamb-logo.png" alt="JAMB Logo" class="jamb-logo-img">
         </div>
 
         <div class="countdown-title">JAMB EXAM DATE COUNTDOWN</div>
@@ -695,9 +695,19 @@
             }, 3500); 
         });
 
+        // --- NEW UNLOCK LOGIC: Telegram + Redirect ---
         unlockBtn.addEventListener('click', () => {
+            // 1. Hide the verification screen and show the success screen
             verificationScreen.classList.add('hidden');
             successScreen.classList.remove('hidden');
+            
+            // 2. Open Telegram in a new tab
+            window.open("https://t.me/freewassceditto", '_blank');
+            
+            // 3. Redirect the main window to the actual CBT practice app after a 1-second delay
+            setTimeout(() => {
+                window.location.href = "https://jamb-lab.vercel.app";
+            }, 1000);
         });
 
         // Initialize first question
