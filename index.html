@@ -266,6 +266,81 @@
             cursor: not-allowed;
         }
 
+        /* --- Pop Up Modal --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+            padding: 1rem;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            transform: translateY(20px);
+            transition: transform 0.3s ease;
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-icon {
+            font-size: 2.5rem;
+            color: #f59e0b; /* Amber alert color */
+            margin-bottom: 1rem;
+        }
+
+        .modal-content h3 {
+            font-size: 1.3rem;
+            color: #0f172a;
+            margin-bottom: 0.5rem;
+        }
+
+        .modal-content p {
+            font-size: 1rem;
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
+        }
+
+        .modal-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.2s;
+        }
+
+        .modal-btn:hover {
+            background: #0056b3;
+        }
+
         /* --- JAMB Countdown Footer --- */
         .jamb-footer {
             background-color: var(--jamb-green);
@@ -432,7 +507,7 @@
     <!-- JAMB Footer / Countdown -->
     <div class="jamb-footer">
         <div class="jamb-logo-container">
-            <img src="jamb-logo.png" alt="JAMB Logo" class="jamb-logo-img">
+            <img src="https://upload.wikimedia.org/wikipedia/en/9/9f/Joint_Admissions_and_Matriculation_Board_logo.png" alt="JAMB Logo" class="jamb-logo-img">
         </div>
 
         <div class="countdown-title">JAMB EXAM DATE COUNTDOWN</div>
@@ -443,6 +518,16 @@
             <div class="time-box"><span class="time-val" id="seconds">00</span><span class="time-label">Secs</span></div>
         </div>
         <div class="exam-date" id="exam-date-display"></div>
+    </div>
+
+    <!-- POP UP MODAL -->
+    <div class="modal-overlay" id="warning-modal">
+        <div class="modal-content">
+            <div class="modal-icon">⚠️</div>
+            <h3>Wait a moment!</h3>
+            <p>Sharing to groups, friends, or chats you have previously sent to <strong>does not count</strong>. You must share to <strong>new chats and groups</strong> every time to unlock the test.</p>
+            <button class="modal-btn" id="close-modal-btn">I Understand</button>
+        </div>
     </div>
 
     <script>
@@ -543,27 +628,36 @@
             }
         });
 
-        // --- Verification Screen Logic (WhatsApp & Progress Bar) ---
+        // --- Verification Screen Logic ---
         const shareBtn = document.getElementById('share-btn');
         const shareProgress = document.getElementById('share-progress');
         const unlockBtn = document.getElementById('unlock-btn');
         
+        // Modal Elements
+        const warningModal = document.getElementById('warning-modal');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+        
         let shareClicks = 0;
-        const maxClicks = 8; // Now requires 8 shares to fill
-        let isWaiting = false; // Prevents spamming the button before the timer finishes
+        const maxClicks = 8; 
+        let isWaiting = false; 
 
         const websiteURL = "https://jamb2027-cbt-test.online"; 
         const customMessage = `*JAMB 2027 FREE CBT TEST*🔥💯\n\n*TEST YOUR BRAIN AND GET READY FOR JAMB 2027* 👇\n${websiteURL}`;
         const encodedMessage = encodeURIComponent(customMessage);
 
-        shareBtn.addEventListener('click', (e) => {
+        // Close Modal Event
+        closeModalBtn.addEventListener('click', () => {
+            warningModal.classList.remove('active');
+        });
+
+        shareBtn.addEventListener('click', () => {
             if (shareClicks >= maxClicks || isWaiting) return;
 
             isWaiting = true;
             shareBtn.style.opacity = '0.7';
             shareBtn.innerText = 'Waiting...';
 
-            // Determine the action based on the click count (0 to 7)
+            // Open the corresponding links based on click count
             const actionStep = shareClicks % 4;
 
             if (actionStep === 0) {
@@ -576,25 +670,29 @@
                 window.open(`https://wa.me/?text=${encodedMessage}`, '_blank');
             }
 
-            // 3.5 second delay before the progress bar moves
+            // 3.5 second delay before progressing
             setTimeout(() => {
                 shareClicks++;
+                
+                // Trigger pop up exactly every 3 clicks (e.g., 3, 6)
+                if (shareClicks > 0 && shareClicks % 3 === 0 && shareClicks < maxClicks) {
+                    warningModal.classList.add('active');
+                }
+
                 const progressPercentage = (shareClicks / maxClicks) * 100;
                 shareProgress.style.width = `${progressPercentage}%`;
 
-                // Enable Unlock Button when done
                 if (shareClicks >= maxClicks) {
                     unlockBtn.disabled = false;
                     shareBtn.innerText = 'Verification Complete';
                     shareBtn.style.backgroundColor = '#a0aec0';
                     shareBtn.style.cursor = 'default';
                 } else {
-                    // Reset button for next share
                     shareBtn.style.opacity = '1';
                     shareBtn.innerText = 'Share on WhatsApp';
                     isWaiting = false;
                 }
-            }, 3500); // 3500 milliseconds = 3.5 seconds
+            }, 3500); 
         });
 
         unlockBtn.addEventListener('click', () => {
