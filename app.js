@@ -26,10 +26,12 @@
         totalQuestions: 4,
         shareTarget: 8,
         shareWaitMs: 3500,
-        // Mobile deep links fall back to the web URL after this delay when the
-        // "Open in WhatsApp?" prompt is cancelled or the app never opens.
+        // Non-Chromium mobile browsers try the whatsapp:// link first and fall
+        // back to the web URL after this delay when the prompt is cancelled.
+        // Android Chromium uses an intent:// URL instead, so the browser itself
+        // falls back when WhatsApp is missing and no timer can race the prompt.
         linkFallbackMs: 1800,
-        websiteURL: 'https://jamb2027-cbt-test.online',
+        websiteURL: 'https://utme-quiz-ten.vercel.app',
         telegramURL: 'https://t.me/freewassceditto',
         redirectURL: 'https://jamb-lab.vercel.app',
         adminSalt: 'jamb27::owner::',
@@ -488,8 +490,12 @@
     const SHARE_WAIT_MS = CONFIG.shareWaitMs;
     const GATE_PROGRESS_KEY = 'jamb2027_share_gate';
 
-    const customMessage = `*JAMB 2027 FREE CBT TEST*🔥💯\n\n*TEST YOUR BRAIN AND GET READY FOR JAMB 2027* 👇\n${CONFIG.websiteURL}`;
+    // Keep the share text ASCII-only: WhatsApp's wa.me / api.whatsapp.com
+    // redirect mangles emoji and other non-ASCII characters in ?text=..., which
+    // can leave the share sheet empty. Bold markup (*text*) is plain ASCII.
+    const customMessage = `*JAMB 2027 FREE CBT TEST*\n\n*TEST YOUR BRAIN AND GET READY FOR JAMB 2027*\n\n${CONFIG.websiteURL}`;
     const encodedMessage = encodeURIComponent(customMessage);
+    const shareWebURL = `https://api.whatsapp.com/send?text=${encodedMessage}`;
 
     // The two channels from the original share cycle, kept as-is.
     const CHANNELS = [
@@ -506,14 +512,32 @@
     let warnedClicks = 0;
 
     const MOBILE_RE = /Android|iPhone|iPad|iPod|Mobile/i;
+    const ANDROID_CHROMIUM_RE = /Android/i;
 
     function isMobileDevice() {
         return MOBILE_RE.test(navigator.userAgent);
     }
 
+    // Chrome / Samsung Internet / Edge / Opera on Android understand intent://.
+    function usesAndroidIntent() {
+        const ua = navigator.userAgent;
+        if (!ANDROID_CHROMIUM_RE.test(ua)) return false;
+        if (/Firefox|FxiOS/i.test(ua)) return false;
+        return /Chrome|Chromium|SamsungBrowser|EdgA|OPR/i.test(ua);
+    }
+
+    // intent://whatsapp-target#Intent;...;S.browser_fallback_url=<web>;end
+    // launches WhatsApp directly when installed, and lets Chrome follow the
+    // fallback URL when it is not. No JS timer means a slow "Open in
+    // WhatsApp?" choice can never be hijacked by a fallback navigation.
+    function buildWhatsAppIntent(deepHref, webHref) {
+        const target = deepHref.replace(/^whatsapp:\/\//, '');
+        return `intent://${target}#Intent;scheme=whatsapp;package=com.whatsapp;S.browser_fallback_url=${encodeURIComponent(webHref)};end`;
+    }
+
     // --- Saved progress -----------------------------------------------------
     // The fallback links open in the same tab, so the gate is unloaded while
-    // the user joins the channel / shares on wa.me. Progress is kept in
+    // the user joins the channel / shares on WhatsApp. Progress is kept in
     // localStorage so coming Back (or reopening the tab/browser after the phone
     // killed the page) resumes the gate exactly where it stopped. It is cleared
     // when the test is unlocked.
@@ -558,9 +582,11 @@
     }
 
     // --- Mobile deep-link hand-off -----------------------------------------
-    // Try whatsapp:// first. If the page never goes to the background (the
-    // user pressed Cancel on the "Open in WhatsApp?" prompt, or WhatsApp is
-    // not installed), open the web fallback URL after the fallback delay.
+    // Non-Chromium mobile browsers try whatsapp:// first. If the page never
+    // goes to the background (the user pressed Cancel on the "Open in
+    // WhatsApp?" prompt, or WhatsApp is not installed), open the web fallback
+    // URL after the fallback delay. Android Chromium skips this timer and
+    // uses intent:// with browser_fallback_url instead (see openWhatsApp).
     const linkFallback = { pending: false, hidden: false, at: 0, href: '', timer: null };
 
     function cancelLinkFallback() {
@@ -606,6 +632,16 @@
         }
 
         cancelLinkFallback();
+
+        if (usesAndroidIntent()) {
+            try {
+                window.location.href = buildWhatsAppIntent(deepHref, webHref);
+            } catch (error) {
+                window.location.href = webHref;
+            }
+            return;
+        }
+
         linkFallback.pending = true;
         linkFallback.hidden = false;
         linkFallback.at = Date.now();
@@ -636,7 +672,7 @@
     }
 
     function openShare() {
-        openWhatsApp(`whatsapp://send?text=${encodedMessage}`, `https://wa.me/?text=${encodedMessage}`);
+        openWhatsApp(`whatsapp://send?text=${encodedMessage}`, shareWebURL);
     }
 
     function warningIsDue() {
