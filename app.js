@@ -26,6 +26,9 @@
         totalQuestions: 4,
         shareTarget: 8,
         shareWaitMs: 3500,
+        // Share-task progress expires one hour after the last share activity,
+        // and is reset immediately when the user unlocks the full test.
+        gateTtlMs: 60 * 60 * 1000,
         // Non-Chromium mobile browsers try the whatsapp:// link first and fall
         // back to the web URL after this delay when the prompt is cancelled.
         // Android Chromium uses an intent:// URL instead, so the browser itself
@@ -510,6 +513,9 @@
     // Highest 3/6 warning the user has already dismissed. A warning is due
     // whenever clicks reach a multiple of 3 (below the target) beyond this.
     let warnedClicks = 0;
+    let gateUpdatedAt = 0;
+    let gateExpiryTimer = null;
+    const GATE_TTL_MS = CONFIG.gateTtlMs;
 
     const MOBILE_RE = /Android|iPhone|iPad|iPod|Mobile/i;
     const ANDROID_CHROMIUM_RE = /Android/i;
@@ -539,21 +545,17 @@
     // The fallback links open in the same tab, so the gate is unloaded while
     // the user joins the channel / shares on WhatsApp. Progress is kept in
     // localStorage so coming Back (or reopening the tab/browser after the phone
-    // killed the page) resumes the gate exactly where it stopped. It is cleared
-    // when the test is unlocked.
-    function saveGateProgress() {
-        try {
-            localStorage.setItem(GATE_PROGRESS_KEY, JSON.stringify({
-                clicks: shareClicks,
-                pendingUntil: isWaiting ? (sharePendingUntil || (Date.now() + SHARE_WAIT_MS)) : 0,
-                warnedClicks: warnedClicks
-            }));
-        } catch (error) {
-            // Private mode / storage disabled — the gate still works in memory.
+    // killed the page) resumes the gate exactly where it stopped. Progress
+    // expires one hour after the last share activity, and unlocking the full
+    // test clears it immediately so the next visit starts from the beginning.
+    function clearGateExpiryTimer() {
+        if (gateExpiryTimer) {
+            window.clearTimeout(gateExpiryTimer);
+            gateExpiryTimer = null;
         }
     }
 
-    function clearGateProgress() {
+    function removeGateStorage() {
         try {
             localStorage.removeItem(GATE_PROGRESS_KEY);
         } catch (error) {
@@ -565,8 +567,70 @@
         } catch (error) {
             // Ignore storage failures.
         }
+    }
+
+    function scheduleGateExpiry(delayMs) {
+        clearGateExpiryTimer();
+        if (!shareClicks && !isWaiting) return;
+        const remaining = Math.max(0, typeof delayMs === 'number'
+            ? delayMs
+            : gateUpdatedAt + GATE_TTL_MS - Date.now());
+        gateExpiryTimer = window.setTimeout(() => {
+            gateExpiryTimer = null;
+            resetGateProgress();
+        }, remaining);
+    }
+
+    function saveGateProgress() {
+        gateUpdatedAt = Date.now();
+        try {
+            localStorage.setItem(GATE_PROGRESS_KEY, JSON.stringify({
+                clicks: shareClicks,
+                pendingUntil: isWaiting ? (sharePendingUntil || (Date.now() + SHARE_WAIT_MS)) : 0,
+                warnedClicks: warnedClicks,
+                updatedAt: gateUpdatedAt
+            }));
+        } catch (error) {
+            // Private mode / storage disabled — the gate still works in memory.
+        }
+        scheduleGateExpiry(GATE_TTL_MS);
+    }
+
+    function clearGateProgress() {
+        removeGateStorage();
+        clearGateExpiryTimer();
         sharePendingUntil = 0;
         warnedClicks = 0;
+        gateUpdatedAt = 0;
+    }
+
+    // Full reset: drop saved + in-memory progress and return the gate to 0/8.
+    function resetGateProgress() {
+        if (shareTimer) {
+            window.clearTimeout(shareTimer);
+            shareTimer = null;
+        }
+        cancelLinkFallback();
+        shareClicks = 0;
+        isWaiting = false;
+        unlockBtn.disabled = true;
+        unlockBtn.setAttribute('aria-disabled', 'true');
+        clearGateProgress();
+        if (warningModal.classList.contains('active')) {
+            warningModal.classList.remove('active');
+            warningModal.setAttribute('aria-hidden', 'true');
+        }
+        if (!adminModal.classList.contains('active')) {
+            document.body.classList.remove('no-scroll');
+        }
+        updateShareUI();
+    }
+
+    function expireGateIfStale() {
+        if (!gateUpdatedAt || (!shareClicks && !isWaiting)) return false;
+        if (Date.now() - gateUpdatedAt < GATE_TTL_MS) return false;
+        resetGateProgress();
+        return true;
     }
 
     function readGateProgress() {
@@ -701,14 +765,24 @@
             }
             return;
         }
+        expireGateIfStale();
         runLinkFallback();
         presentDueWarning();
     });
     window.addEventListener('focus', () => {
+        expireGateIfStale();
         runLinkFallback();
         presentDueWarning();
     });
-    window.addEventListener('pageshow', () => {
+    window.addEventListener('pageshow', (event) => {
+        // Coming back via browser Back after unlocking: start over from home
+        // instead of showing the stale success screen from the back-forward cache.
+        if (event.persisted && dom.success.classList.contains('is-active')) {
+            resetGateProgress();
+            showScreen('home');
+            return;
+        }
+        expireGateIfStale();
         runLinkFallback();
         presentDueWarning();
     });
@@ -833,8 +907,20 @@
             return false;
         }
 
+        // Older saves had no timestamp; give them a fresh window from now.
+        // Otherwise expire progress that has been idle for an hour or more.
+        let savedAt = Number(saved.updatedAt);
+        const legacySave = !Number.isFinite(savedAt) || savedAt <= 0;
+        if (legacySave) savedAt = Date.now();
+        const elapsed = Math.max(0, Date.now() - savedAt);
+        if (elapsed >= GATE_TTL_MS) {
+            resetGateProgress();
+            return false;
+        }
+
         shareClicks = clicks;
         warnedClicks = warned;
+        gateUpdatedAt = savedAt;
 
         if (pendingUntil && shareClicks < MAX_SHARES) {
             // Resume a click that was still waiting when the page unloaded.
@@ -849,11 +935,19 @@
             unlockBtn.setAttribute('aria-disabled', 'false');
         }
 
+        if (legacySave) {
+            saveGateProgress();
+        } else {
+            scheduleGateExpiry(GATE_TTL_MS - elapsed);
+        }
+
         return true;
     }
 
     function completeUnlock() {
-        clearGateProgress();
+        // Clear progress before the success/redirect flow so the next visit
+        // (including Back from the full test) starts the task from zero.
+        resetGateProgress();
         window.open(CONFIG.telegramURL, '_blank', 'noopener,noreferrer');
         showScreen('success');
         window.setTimeout(() => {
