@@ -1069,6 +1069,30 @@
     animation: pulse 2.2s infinite;
 }
 
+.admin-live.is-local {
+    color: rgba(255, 253, 248, 0.56);
+}
+
+.admin-live.is-local::before {
+    background: rgba(255, 253, 248, 0.45);
+    animation: none;
+}
+
+.admin-mode-note {
+    margin: -4px 0 14px;
+    padding: 9px 11px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.045);
+    font-size: 0.66rem;
+    line-height: 1.5;
+    color: rgba(255, 253, 248, 0.62);
+}
+
+.admin-mode-note[hidden] {
+    display: none;
+}
+
 .admin-log-box {
     max-height: 190px;
     overflow-y: auto;

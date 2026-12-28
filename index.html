@@ -318,9 +318,11 @@
                     </div>
                 </div>
 
+                <p class="admin-mode-note" id="admin-mode-note" hidden>Showing activity from this device only. Shared traffic storage is not connected — add Upstash Redis in Vercel, then redeploy.</p>
+
                 <div class="admin-log-head">
                     <span>Recent activity</span>
-                    <span class="admin-live">Live</span>
+                    <span class="admin-live" id="admin-source">Live</span>
                 </div>
                 <div class="admin-log-box" id="admin-log-box"></div>
 

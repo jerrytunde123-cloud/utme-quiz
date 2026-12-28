@@ -1,5 +1,5 @@
 /* JAMB '27 — CBT Practice | offline app shell */
-const CACHE_NAME = 'jamb27-cbt-v9';
+const CACHE_NAME = 'jamb27-cbt-v10';
 const APP_SHELL = [
     './',
     './index.html',
@@ -41,6 +41,8 @@ self.addEventListener('fetch', (event) => {
 
     const url = new URL(request.url);
     if (url.origin !== self.location.origin) return;
+    // Never cache API traffic calls (analytics must always hit the network).
+    if (url.pathname.startsWith('/api/')) return;
 
     // Network-first for pages so updates show up immediately; fall back to the cached shell offline.
     if (request.mode === 'navigate') {

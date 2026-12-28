@@ -904,6 +904,16 @@
     let resetArmed = false;
     let resetTimer = null;
 
+    // Shared stats only make sense on the deployed HTTPS site where the
+    // /api/traffic serverless function exists; local preview stays local.
+    const REMOTE_STATS_ENABLED = location.protocol === 'https:';
+    const ADMIN_POLL_MS = 12000;
+
+    let adminPin = '';
+    let adminShowingRemote = false;
+    let adminStatsRequest = 0;
+    let adminStatsTimer = null;
+
     function getVisitorId() {
         let vid = memoryVisitorId;
         if (!vid) {
@@ -974,21 +984,36 @@
 
         saveTrafficData(data);
         updateAdminUI();
+        sendTrafficEvent(action, vid);
     }
 
-    function updateAdminUI() {
-        const data = getTrafficData();
-        $('stat-total-visits').textContent = String(data.totalVisits);
-        $('stat-unique-visits').textContent = String(data.uniqueVisitors.length);
-        $('stat-questions').textContent = String(data.questionsAnswered);
-        $('stat-shares').textContent = String(data.shareClicks);
+    function formatLogTime(rawTime) {
+        if (!rawTime) return '';
+        const parsed = new Date(rawTime);
+        return Number.isNaN(parsed.getTime()) ? String(rawTime) : parsed.toLocaleString();
+    }
 
-        if (!data.logs.length) {
+    function renderAdminStats(stats, remote) {
+        $('stat-total-visits').textContent = String(stats.totalVisits || 0);
+        $('stat-unique-visits').textContent = String(stats.uniqueVisitors || 0);
+        $('stat-questions').textContent = String(stats.questionsAnswered || 0);
+        $('stat-shares').textContent = String(stats.shareClicks || 0);
+
+        const sourceEl = $('admin-source');
+        if (sourceEl) {
+            sourceEl.textContent = remote ? 'All visitors' : 'This device';
+            sourceEl.classList.toggle('is-local', !remote);
+        }
+        const modeNote = $('admin-mode-note');
+        if (modeNote) modeNote.hidden = remote;
+
+        const logs = Array.isArray(stats.logs) ? stats.logs : [];
+        if (!logs.length) {
             adminLogBox.innerHTML = '<div class="admin-empty">No traffic recorded yet.</div>';
             return;
         }
 
-        adminLogBox.innerHTML = data.logs.map((log) => {
+        adminLogBox.innerHTML = logs.map((log) => {
             const action = log && LOG_LABELS[log.action] ? log.action : 'ACTIVITY';
             const label = LOG_LABELS[action] || 'Activity';
             return `
@@ -998,13 +1023,104 @@
                         <span>${escapeHTML(label)}</span>
                         <span class="log-visitor">${escapeHTML(log && log.vid ? log.vid : '—')}</span>
                     </div>
-                    <span class="log-time">${escapeHTML(log && log.time ? log.time : '')}</span>
+                    <span class="log-time">${escapeHTML(formatLogTime(log && log.time))}</span>
                 </div>
             `;
         }).join('');
     }
 
+    function localStats() {
+        const data = getTrafficData();
+        return {
+            totalVisits: data.totalVisits,
+            uniqueVisitors: data.uniqueVisitors.length,
+            questionsAnswered: data.questionsAnswered,
+            shareClicks: data.shareClicks,
+            logs: data.logs
+        };
+    }
+
+    function updateAdminUI() {
+        if (adminShowingRemote) return;
+        renderAdminStats(localStats(), false);
+    }
+
+    function sendTrafficEvent(action, vid) {
+        if (!REMOTE_STATS_ENABLED) return;
+        try {
+            fetch('/api/traffic', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action, vid }),
+                keepalive: true
+            }).then((response) => {
+                if (response.ok && adminModal.classList.contains('active') && adminPin) {
+                    refreshAdminStats();
+                }
+            }).catch(() => {
+                // Offline or endpoint unavailable — local stats still work.
+            });
+        } catch (error) {
+            // Ignore network errors; local stats remain the fallback.
+        }
+    }
+
+    async function refreshAdminStats() {
+        if (!adminPin) {
+            adminShowingRemote = false;
+            updateAdminUI();
+            return;
+        }
+
+        const requestId = ++adminStatsRequest;
+        if (REMOTE_STATS_ENABLED) {
+            try {
+                const response = await fetch('/api/traffic', {
+                    method: 'GET',
+                    headers: { 'X-Admin-Pin': adminPin },
+                    cache: 'no-store'
+                });
+                const payload = await response.json().catch(() => null);
+                if (requestId !== adminStatsRequest) return;
+                if (response.ok && payload && payload.ok && payload.stats) {
+                    adminShowingRemote = true;
+                    renderAdminStats(payload.stats, true);
+                    return;
+                }
+            } catch (error) {
+                // Fall through to the on-device stats.
+            }
+        }
+
+        if (requestId !== adminStatsRequest) return;
+        adminShowingRemote = false;
+        renderAdminStats(localStats(), false);
+    }
+
+    function stopAdminPolling() {
+        if (adminStatsTimer) {
+            window.clearInterval(adminStatsTimer);
+            adminStatsTimer = null;
+        }
+    }
+
+    function startAdminPolling() {
+        stopAdminPolling();
+        adminStatsTimer = window.setInterval(() => {
+            if (document.visibilityState === 'visible'
+                && adminModal.classList.contains('active')
+                && adminAuthBox.classList.contains('hidden')
+                && adminPin) {
+                refreshAdminStats();
+            }
+        }, ADMIN_POLL_MS);
+    }
+
     function resetAdminForm() {
+        adminPin = '';
+        adminShowingRemote = false;
+        adminStatsRequest++;
+        stopAdminPolling();
         adminAuthBox.classList.remove('hidden');
         adminStatsContent.classList.add('hidden');
         adminPinInput.value = '';
@@ -1062,9 +1178,13 @@
             adminLockedUntil = 0;
             adminError.textContent = '';
             adminPinInput.value = '';
+            adminPin = pin;
+            adminShowingRemote = false;
             adminAuthBox.classList.add('hidden');
             adminStatsContent.classList.remove('hidden');
             updateAdminUI();
+            refreshAdminStats();
+            startAdminPolling();
             window.setTimeout(() => adminCloseBtn.focus(), 100);
             return;
         }
@@ -1108,7 +1228,26 @@
         } catch (err) {
             // Ignore storage errors.
         }
+        adminShowingRemote = false;
         updateAdminUI();
+        if (REMOTE_STATS_ENABLED && adminPin) {
+            fetch('/api/traffic', {
+                method: 'DELETE',
+                headers: { 'X-Admin-Pin': adminPin },
+                cache: 'no-store'
+            }).catch(() => {}).then(() => {
+                if (adminPin) refreshAdminStats();
+            });
+        }
+    });
+
+    // Refresh shared stats when the owner comes back to the tab.
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible'
+            && adminModal.classList.contains('active')
+            && adminPin) {
+            refreshAdminStats();
+        }
     });
 
     // Secret trigger 1: five quick taps on the brand mark in the header.
