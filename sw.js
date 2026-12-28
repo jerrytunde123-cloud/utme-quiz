@@ -1,5 +1,5 @@
 /* JAMB '27 — CBT Practice | offline app shell */
-const CACHE_NAME = 'jamb27-cbt-v6';
+const CACHE_NAME = 'jamb27-cbt-v7';
 const APP_SHELL = [
     './',
     './index.html',

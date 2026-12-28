@@ -268,6 +268,7 @@
     const submitLabel = $('submit-label');
     const feedbackBanner = $('feedback-banner');
     const quizProgressEl = $('quiz-progress');
+    const quizProgressFill = $('quiz-progress-fill');
     const quizStreamLabel = $('quiz-stream-label');
     const scoreValueEl = $('score-value');
     const quizScoreEl = $('quiz-score');
@@ -284,26 +285,16 @@
     let correctCount = 0;
     let selectedIndex = null;
 
-    function buildProgressSegments() {
-        quizProgressEl.innerHTML = '';
-        for (let i = 0; i < CONFIG.totalQuestions; i++) {
-            const seg = document.createElement('span');
-            seg.className = 'progress-seg';
-            quizProgressEl.appendChild(seg);
-        }
-    }
-
     function updateQuizProgress() {
-        const segments = quizProgressEl.querySelectorAll('.progress-seg');
-        segments.forEach((seg, idx) => {
-            seg.classList.toggle('is-done', idx <= currentQuestionIndex);
-        });
+        const total = quizQueue.length || CONFIG.totalQuestions;
+        const done = Math.min(total, currentQuestionIndex + 1);
+        quizProgressFill.style.width = `${Math.round((done / total) * 100)}%`;
     }
 
     function updateScoreUI() {
-        const total = quizQueue.length || CONFIG.totalQuestions;
-        scoreValueEl.textContent = `${correctCount}/${total}`;
-        quizScoreEl.setAttribute('aria-label', `Current score: ${correctCount} out of ${total}`);
+        // Only the number of correct answers is shown — never the total count.
+        scoreValueEl.textContent = String(correctCount);
+        quizScoreEl.setAttribute('aria-label', `Current score: ${correctCount} correct`);
     }
 
     function startDepartment(dept) {
@@ -334,7 +325,6 @@
         quizQueue = shuffleArray(quizQueue).slice(0, CONFIG.totalQuestions);
 
         quizStreamLabel.textContent = `${dept} track`;
-        buildProgressSegments();
         updateScoreUI();
         loadQuestion();
         showScreen('quiz');
@@ -351,7 +341,7 @@
         selectedIndex = null;
 
         subjectNameEl.textContent = q.subject;
-        questionCounterEl.textContent = `Question ${currentQuestionIndex + 1} of ${quizQueue.length}`;
+        questionCounterEl.textContent = `Question ${currentQuestionIndex + 1}`;
         questionTextEl.textContent = q.question;
 
         feedbackBanner.hidden = true;
@@ -1132,7 +1122,6 @@
 
     const restoredGateOnLoad = restoreGateProgress();
     updateShareUI();
-    buildProgressSegments();
     handleAdminHash();
     logTrafficEvent('PAGE_VISIT');
 

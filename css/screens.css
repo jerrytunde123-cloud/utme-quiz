@@ -58,21 +58,20 @@
 }
 
 .quiz-progress {
-    display: flex;
-    gap: 5px;
-    padding: 14px 18px 0;
-}
-
-.progress-seg {
-    flex: 1;
     height: 5px;
+    margin: 14px 18px 0;
+    overflow: hidden;
     border-radius: 999px;
     background: #e1dbcd;
-    transition: background-color 0.3s ease;
 }
 
-.progress-seg.is-done {
+.quiz-progress-fill {
+    display: block;
+    width: 0%;
+    height: 100%;
+    border-radius: inherit;
     background: var(--forest-800);
+    transition: width 0.35s ease;
 }
 
 .quiz-body {
@@ -1185,7 +1184,7 @@
 
 @media (max-width: 370px) {
     .quiz-top { padding-left: 14px; padding-right: 14px; gap: 9px; }
-    .quiz-progress { padding-left: 14px; padding-right: 14px; }
+    .quiz-progress { margin-left: 14px; margin-right: 14px; }
     .quiz-body { padding-left: 12px; padding-right: 12px; }
     .question-card { padding: 16px 14px; border-radius: 23px; }
     .question-text { font-size: 1.08rem; }

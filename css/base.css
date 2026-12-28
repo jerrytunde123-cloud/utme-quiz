@@ -709,42 +709,6 @@ svg {
     background: var(--forest-700);
 }
 
-.exam-note {
-    display: flex;
-    align-items: flex-start;
-    gap: 11px;
-    margin: 16px 16px 0;
-    padding: 13px 14px;
-    border-radius: 18px;
-    background: #ece7d9;
-}
-
-.note-icon {
-    width: 24px;
-    height: 24px;
-    display: grid;
-    place-items: center;
-    flex-shrink: 0;
-    border-radius: 50%;
-    background: var(--forest-900);
-    color: var(--lime);
-    font-family: var(--font-display);
-    font-size: 0.85rem;
-    font-weight: 600;
-    font-style: italic;
-}
-
-.exam-note p {
-    font-size: 0.74rem;
-    line-height: 1.55;
-    color: #4f5e55;
-}
-
-.exam-note strong {
-    font-weight: 800;
-    color: var(--forest-950);
-}
-
 .home-footer {
     display: flex;
     justify-content: space-between;
@@ -786,7 +750,6 @@ svg {
     .streams { padding-left: 12px; padding-right: 12px; }
     .stream-card { gap: 10px; padding: 12px; }
     .stream-icon { width: 42px; height: 42px; border-radius: 13px; }
-    .exam-note { margin-left: 12px; margin-right: 12px; }
     .section-head { margin-left: 16px; margin-right: 16px; }
     .home-footer { padding-left: 16px; padding-right: 16px; }
 }
