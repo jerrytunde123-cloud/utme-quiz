@@ -2,1245 +2,342 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JAMB CBT Practice 2027</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg-page: #1a6b9e;
-            --bg-card: #ffffff;
-            --text-main: #333333;
-            --text-muted: #666666;
-            --primary: #007bff;
-            --jamb-green: #008751;
-            --jamb-green-dark: #00663d;
-            --success: #10b981;
-            --danger: #ef4444;
-            --border: #e2e8f0;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Inter', sans-serif;
-        }
-
-        body {
-            background-color: var(--bg-page);
-            color: var(--text-main);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            min-height: 100vh;
-            padding: 2rem 1rem;
-        }
-
-        .promo-banner {
-            width: 100%;
-            max-width: 750px;
-            margin-bottom: 2rem;
-            border-radius: 12px;
-            overflow: hidden;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-            background-color: #fff;
-            line-height: 0;
-        }
-
-        .promo-banner img {
-            width: 100%;
-            height: auto;
-            display: block;
-        }
-
-        .app-container {
-            width: 100%;
-            max-width: 750px;
-            background-color: var(--bg-card);
-            border-radius: 12px;
-            padding: 2.5rem;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-            margin-bottom: 2rem;
-            position: relative;
-        }
-
-        /* --- DEPARTMENT SELECTION SCREEN --- */
-        .dept-title {
-            font-size: 1.5rem;
-            color: #0f172a;
-            text-align: center;
-            margin-bottom: 0.5rem;
-        }
-
-        .dept-subtitle {
-            color: var(--text-muted);
-            text-align: center;
-            margin-bottom: 2rem;
-            font-size: 0.95rem;
-        }
-
-        .dept-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 1rem;
-            margin-bottom: 1.5rem;
-        }
-
-        .dept-card {
-            border: 2px solid var(--border);
-            border-radius: 10px;
-            padding: 1.5rem 1rem;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            background: #f8fafc;
-        }
-
-        .dept-card:hover {
-            border-color: var(--primary);
-            background: #f0f7ff;
-            transform: translateY(-3px);
-        }
-
-        .dept-icon {
-            font-size: 2.2rem;
-            margin-bottom: 0.6rem;
-        }
-
-        .dept-name {
-            font-weight: 700;
-            color: #0f172a;
-            margin-bottom: 0.4rem;
-        }
-
-        .dept-subjects {
-            font-size: 0.78rem;
-            color: var(--text-muted);
-            line-height: 1.4;
-        }
-
-        /* --- Question Area --- */
-        .question-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 1.5rem;
-        }
-
-        .header-badge {
-            background: #e6f0fa;
-            color: var(--primary);
-            padding: 0.4rem 1rem;
-            border-radius: 20px;
-            font-size: 0.85rem;
-            font-weight: 600;
-        }
-
-        .question-counter {
-            font-size: 0.85rem;
-            color: var(--text-muted);
-            font-weight: 600;
-        }
-
-        .question-box {
-            background: #f8fafc;
-            padding: 2rem;
-            border-radius: 12px;
-            border: 1px solid var(--border);
-            border-left: 5px solid var(--jamb-green);
-            margin-bottom: 1.5rem;
-        }
-
-        .question-text {
-            font-size: 1.2rem;
-            line-height: 1.6;
-            margin-bottom: 1.5rem;
-            color: #1e293b;
-            font-weight: 500;
-        }
-
-        .options {
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
-        }
-
-        .option-label {
-            display: flex;
-            align-items: center;
-            padding: 1rem 1.5rem;
-            background: #ffffff;
-            border: 2px solid var(--border);
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            font-size: 1.05rem;
-        }
-
-        .option-label:hover {
-            background: #f1f5f9;
-            border-color: #cbd5e1;
-        }
-
-        .option-label input[type="radio"] {
-            display: none;
-        }
-
-        .custom-radio {
-            width: 20px;
-            height: 20px;
-            border: 2px solid #94a3b8;
-            border-radius: 50%;
-            margin-right: 1rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.2s;
-            flex-shrink: 0;
-        }
-
-        .option-label input[type="radio"]:checked + .custom-radio {
-            border-color: var(--primary);
-            background: var(--primary);
-        }
-
-        .option-label input[type="radio"]:checked + .custom-radio::after {
-            content: '';
-            width: 8px;
-            height: 8px;
-            background: white;
-            border-radius: 50%;
-        }
-
-        .option-label:has(input[type="radio"]:checked) {
-            border-color: var(--primary);
-            background: #f0f7ff;
-        }
-
-        .option-label.correct-answer {
-            border-color: var(--success) !important;
-            background: #ecfdf5 !important;
-            color: #065f46;
-            font-weight: 600;
-        }
-
-        .option-label.wrong-answer {
-            border-color: var(--danger) !important;
-            background: #fef2f2 !important;
-            color: #991b1b;
-        }
-
-        .option-label.disabled-opt {
-            pointer-events: none;
-            opacity: 0.85;
-        }
-
-        .feedback-banner {
-            margin-top: 1.2rem;
-            padding: 1rem 1.2rem;
-            border-radius: 8px;
-            font-weight: 600;
-            font-size: 0.98rem;
-            display: none;
-        }
-
-        .feedback-banner.show {
-            display: block;
-        }
-
-        .feedback-banner.correct {
-            background: #d1fae5;
-            color: #065f46;
-            border-left: 4px solid var(--success);
-        }
-
-        .feedback-banner.wrong {
-            background: #fee2e2;
-            color: #991b1b;
-            border-left: 4px solid var(--danger);
-        }
-
-        .actions {
-            display: flex;
-            justify-content: flex-end;
-            margin-top: 2rem;
-        }
-
-        .btn {
-            background: var(--primary);
-            color: white;
-            border: none;
-            padding: 1rem 2rem;
-            border-radius: 8px;
-            font-size: 1rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.5rem;
-            text-decoration: none;
-        }
-
-        .btn:hover {
-            background: #0056b3;
-            transform: translateY(-2px);
-        }
-
-        .btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        .verification-content {
-            padding: 1rem 0;
-        }
-
-        .verification-content p {
-            font-size: 1.1rem;
-            line-height: 1.6;
-            margin-bottom: 1.5rem;
-            color: #1e293b;
-        }
-
-        .verification-content .highlight-green {
-            color: var(--jamb-green);
-            font-weight: 700;
-        }
-
-        .whatsapp-btn {
-            background-color: var(--jamb-green);
-            width: 100%;
-            font-size: 1.2rem;
-            padding: 1.2rem;
-            margin: 1.5rem 0;
-            border-radius: 8px;
-        }
-
-        .whatsapp-btn:hover {
-            background-color: var(--jamb-green-dark);
-        }
-
-        .progress-text {
-            font-size: 1rem;
-            margin-bottom: 0.5rem;
-            font-weight: 500;
-        }
-
-        .progress-container {
-            width: 100%;
-            background: #e2e8f0;
-            height: 12px;
-            border-radius: 6px;
-            overflow: hidden;
-            margin-bottom: 2rem;
-        }
-
-        .progress-bar {
-            height: 100%;
-            background: #3b82f6;
-            width: 0%;
-            transition: width 0.4s ease;
-        }
-
-        .unlock-btn {
-            background-color: var(--jamb-green);
-            width: 100%;
-            font-size: 1.2rem;
-            padding: 1.2rem;
-            border-radius: 8px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        .unlock-btn:disabled {
-            background-color: #a0aec0;
-            cursor: not-allowed;
-        }
-
-        .modal-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.6);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 1000;
-            opacity: 0;
-            visibility: hidden;
-            transition: opacity 0.3s ease, visibility 0.3s ease;
-            padding: 1rem;
-        }
-
-        .modal-overlay.active {
-            opacity: 1;
-            visibility: visible;
-        }
-
-        .modal-content {
-            background: white;
-            padding: 2rem;
-            border-radius: 12px;
-            max-width: 400px;
-            width: 100%;
-            text-align: center;
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
-            transform: translateY(20px);
-            transition: transform 0.3s ease;
-        }
-
-        .modal-overlay.active .modal-content {
-            transform: translateY(0);
-        }
-
-        .modal-icon {
-            font-size: 2.5rem;
-            color: #f59e0b;
-            margin-bottom: 1rem;
-        }
-
-        .modal-content h3 {
-            font-size: 1.3rem;
-            color: #0f172a;
-            margin-bottom: 0.5rem;
-        }
-
-        .modal-content p {
-            font-size: 1rem;
-            color: var(--text-muted);
-            margin-bottom: 1.5rem;
-            line-height: 1.5;
-        }
-
-        .modal-btn {
-            background: var(--primary);
-            color: white;
-            border: none;
-            padding: 0.8rem 2rem;
-            border-radius: 8px;
-            font-size: 1rem;
-            font-weight: 600;
-            cursor: pointer;
-            width: 100%;
-            transition: background 0.2s;
-        }
-
-        .modal-btn:hover {
-            background: #0056b3;
-        }
-
-        .jamb-footer {
-            background-color: var(--jamb-green);
-            width: 100%;
-            max-width: 750px;
-            border-radius: 12px;
-            padding: 2rem 1.5rem;
-            text-align: center;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-            color: white;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-
-        .jamb-logo-container {
-            margin-bottom: 1.5rem;
-            background-color: white;
-            border-radius: 50%;
-            padding: 10px;
-            width: 100px;
-            height: 100px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
-        }
-
-        .jamb-logo-img {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            border-radius: 50%;
-        }
-
-        .countdown-title {
-            font-size: 0.85rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            font-weight: 700;
-            margin-bottom: 0.8rem;
-        }
-
-        .timer {
-            display: flex;
-            justify-content: center;
-            gap: 0.8rem;
-            margin-bottom: 0.8rem;
-        }
-
-        .time-box {
-            background: white;
-            color: var(--jamb-green);
-            padding: 0.4rem 0.8rem;
-            border-radius: 6px;
-            min-width: 60px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-        }
-
-        .time-val {
-            font-size: 1.4rem;
-            font-weight: 700;
-            display: block;
-            line-height: 1.2;
-        }
-
-        .time-label {
-            font-size: 0.65rem;
-            text-transform: uppercase;
-            font-weight: 600;
-            color: #555;
-        }
-
-        .exam-date {
-            font-size: 0.85rem;
-            font-weight: 500;
-            opacity: 0.9;
-            margin-top: 0.5rem;
-        }
-
-        .admin-fab {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            background: #0f172a;
-            color: #fff;
-            border: 2px solid #38bdf8;
-            padding: 0.75rem 1rem;
-            border-radius: 50px;
-            font-size: 0.85rem;
-            font-weight: 600;
-            cursor: pointer;
-            z-index: 900;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .admin-fab:hover {
-            background: #1e293b;
-        }
-
-        .admin-panel {
-            background: #0f172a;
-            color: #f8fafc;
-            padding: 2rem;
-            border-radius: 12px;
-            max-width: 550px;
-            width: 100%;
-            max-height: 85vh;
-            overflow-y: auto;
-            text-align: left;
-            box-shadow: 0 20px 30px rgba(0,0,0,0.4);
-        }
-
-        .admin-panel h3 {
-            color: #38bdf8;
-            margin-bottom: 1rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .admin-stats-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 0.8rem;
-            margin-bottom: 1.2rem;
-        }
-
-        .stat-card {
-            background: #1e293b;
-            padding: 1rem;
-            border-radius: 8px;
-            border-left: 4px solid #38bdf8;
-        }
-
-        .stat-card .label {
-            font-size: 0.75rem;
-            color: #94a3b8;
-            text-transform: uppercase;
-        }
-
-        .stat-card .value {
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: #fff;
-            margin-top: 0.2rem;
-        }
-
-        .admin-log-box {
-            background: #1e293b;
-            border-radius: 8px;
-            padding: 0.8rem;
-            max-height: 180px;
-            overflow-y: auto;
-            font-size: 0.8rem;
-            margin-bottom: 1rem;
-        }
-
-        .log-item {
-            border-bottom: 1px solid #334155;
-            padding: 0.4rem 0;
-            display: flex;
-            justify-content: space-between;
-            color: #cbd5e1;
-        }
-
-        .admin-actions {
-            display: flex;
-            gap: 0.5rem;
-            margin-top: 1rem;
-        }
-
-        .admin-btn {
-            flex: 1;
-            padding: 0.7rem;
-            border: none;
-            border-radius: 6px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        .admin-btn-danger {
-            background: #ef4444;
-            color: white;
-        }
-
-        .admin-btn-close {
-            background: #334155;
-            color: white;
-        }
-
-        .hidden { display: none !important; }
-
-        @media (max-width: 600px) {
-            .app-container { padding: 1.5rem; }
-            .timer { gap: 0.4rem; }
-            .time-box { padding: 0.3rem 0.5rem; min-width: 50px; }
-            .time-val { font-size: 1.2rem; }
-            .jamb-logo-container { width: 80px; height: 80px; }
-            .question-box { padding: 1.5rem; }
-            .whatsapp-btn, .unlock-btn { font-size: 1rem; padding: 1rem; }
-            .admin-stats-grid { grid-template-columns: 1fr; }
-            .dept-grid { grid-template-columns: 1fr; }
-        }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>JAMB 2027 · CBT Practice</title>
+    <meta name="description" content="A quick, mobile-first JAMB 2027 CBT practice test. Pick your stream, answer four core-subject questions and get instant feedback.">
+    <meta name="theme-color" content="#07382A">
+    <meta name="color-scheme" content="light">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="JAMB ’27">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/png" href="jamb-logo.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/screens.css">
 </head>
 <body>
 
-    <div class="promo-banner">
-        <img src="jamb-banner.jpg" alt="JAMB 2027 Online CBT Test">
-    </div>
+    <div class="app-shell" id="app-shell">
 
-    <div class="app-container">
-        
-        <!-- DEPARTMENT SELECTION SCREEN -->
-        <div id="dept-screen">
-            <h2 class="dept-title">Select Your Department</h2>
-           
-            <div class="dept-grid">
-                <div class="dept-card" onclick="startDepartment('Science')">
-                    <div class="dept-icon">🔬</div>
-                    <div class="dept-name">Science</div>
-                    <div class="dept-subjects">English, Math, Physics, Chemistry, Biology</div>
+        <!-- App header -->
+        <header class="app-header">
+            <div class="brand" id="brand-trigger" role="img" aria-label="JAMB 2027 CBT Practice">
+                <span class="brand-mark">
+                    <img src="jamb-logo.png" alt="" width="42" height="42" draggable="false">
+                </span>
+                <span class="brand-text">
+                    <strong>JAMB <em>’27</em></strong>
+                    <small>CBT Practice</small>
+                </span>
+            </div>
+            <div class="header-chip"><span class="chip-dot"></span> UTME 2027</div>
+        </header>
+
+        <main id="app-main">
+
+            <!-- ============================================================
+                 HOME
+                 ============================================================ -->
+            <section id="home-screen" class="screen is-active" aria-label="Home">
+                <div class="hero">
+                    <div class="hero-orbit orbit-one" aria-hidden="true"></div>
+                    <div class="hero-orbit orbit-two" aria-hidden="true"></div>
+                    <div class="hero-watermark" aria-hidden="true">27</div>
+
+                    <div class="hero-content">
+                        <span class="hero-eyebrow">2027 UTME PREP</span>
+                        <h1>Test your brain.<br><em>Own your future.</em></h1>
+                        <p>Four sharp questions from your core subjects — instant answers, zero pressure.</p>
+
+                        <div class="countdown" role="timer" aria-label="Countdown to JAMB 2027 UTME Main Exam">
+                            <div class="count-cell"><strong id="days">00</strong><span>Days</span></div>
+                            <div class="count-cell"><strong id="hours">00</strong><span>Hours</span></div>
+                            <div class="count-cell"><strong id="minutes">00</strong><span>Mins</span></div>
+                            <div class="count-cell"><strong id="seconds">00</strong><span>Secs</span></div>
+                        </div>
+                        <div class="countdown-foot">
+                            <span class="pulse-dot" aria-hidden="true"></span>
+                            <span>JAMB UTME Main Exam</span>
+                            <strong id="exam-date-display">March 15 – 25, 2027</strong>
+                        </div>
+                    </div>
                 </div>
-                <div class="dept-card" onclick="startDepartment('Art')">
-                    <div class="dept-icon">📚</div>
-                    <div class="dept-name">Art</div>
-                    <div class="dept-subjects">English, Literature, Government, History, CRS</div>
+
+                <div class="section-head">
+                    <div>
+                        <span class="section-kicker">Pick your track</span>
+                        <h2>Choose your stream</h2>
+                    </div>
+                    <span class="section-meta">4 quick questions</span>
                 </div>
-                <div class="dept-card" onclick="startDepartment('Commercial')">
-                    <div class="dept-icon">💼</div>
-                    <div class="dept-name">Commercial</div>
-                    <div class="dept-subjects">English, Math, Economics, Commerce, Accounting</div>
+
+                <div class="streams" role="group" aria-label="Choose a department">
+                    <button type="button" class="stream-card stream-science" data-dept="Science">
+                        <span class="stream-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M9 3h6M10 3v6.2l-5.2 8.6A2 2 0 0 0 6.5 21h11a2 2 0 0 0 1.7-3.2L14 9.2V3"/>
+                                <path d="M7.5 15h9"/>
+                            </svg>
+                        </span>
+                        <span class="stream-body">
+                            <span class="stream-name-row">
+                                <span class="stream-name">Science</span>
+                                <span class="stream-tag">5 subjects</span>
+                            </span>
+                            <span class="stream-sub">English · Maths · Physics · Chemistry · Biology</span>
+                        </span>
+                        <span class="stream-go" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                        </span>
+                    </button>
+
+                    <button type="button" class="stream-card stream-art" data-dept="Art">
+                        <span class="stream-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z"/>
+                                <path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/>
+                            </svg>
+                        </span>
+                        <span class="stream-body">
+                            <span class="stream-name-row">
+                                <span class="stream-name">Art</span>
+                                <span class="stream-tag">5 subjects</span>
+                            </span>
+                            <span class="stream-sub">English · Literature · Government · History · CRS</span>
+                        </span>
+                        <span class="stream-go" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                        </span>
+                    </button>
+
+                    <button type="button" class="stream-card stream-commercial" data-dept="Commercial">
+                        <span class="stream-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 5v14h16"/>
+                                <path d="M8 15l4-4 3 2 5-6"/>
+                                <path d="M16 7h4v4"/>
+                            </svg>
+                        </span>
+                        <span class="stream-body">
+                            <span class="stream-name-row">
+                                <span class="stream-name">Commercial</span>
+                                <span class="stream-tag">5 subjects</span>
+                            </span>
+                            <span class="stream-sub">English · Maths · Economics · Commerce · Accounting</span>
+                        </span>
+                        <span class="stream-go" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                        </span>
+                    </button>
                 </div>
-            </div>
-        </div>
 
-        <!-- QUIZ SCREEN -->
-        <div id="quiz-screen" class="hidden">
-            <div class="question-header">
-                <div class="header-badge" id="subject-badge">Loading...</div>
-                <div class="question-counter" id="question-counter">Question 1 of 4</div>
-            </div>
+                <div class="exam-note">
+                    <span class="note-icon" aria-hidden="true">i</span>
+                    <p><strong>How it works:</strong> we pick 4 of your 5 core subjects and serve one random question from each. You’ll see the answer right away.</p>
+                </div>
 
-            <div class="question-box">
-                <div class="question-text" id="question-text">Loading question...</div>
-                
-                <div class="options" id="options-container"></div>
+                <footer class="home-footer">
+                    <span>Independent revision tool</span>
+                    <span>Built for the class of ’27</span>
+                </footer>
+            </section>
 
-                <div class="feedback-banner" id="feedback-banner"></div>
-            </div>
+            <!-- ============================================================
+                 QUIZ
+                 ============================================================ -->
+            <section id="quiz-screen" class="screen" aria-label="Practice quiz">
+                <div class="quiz-top">
+                    <button type="button" class="icon-btn" id="back-home-btn" aria-label="Back to stream selection">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+                    </button>
+                    <div class="quiz-context">
+                        <span class="quiz-stream" id="quiz-stream-label">Science track</span>
+                        <span class="quiz-count" id="question-counter">Question 1 of 4</span>
+                    </div>
+                    <div class="quiz-score" id="quiz-score" aria-label="Current score">
+                        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>
+                        <span id="score-value">0/4</span>
+                    </div>
+                </div>
 
-            <div class="actions">
-                <button class="btn" id="submit-btn" disabled>Check Answer</button>
-            </div>
-        </div>
+                <div class="quiz-progress" id="quiz-progress" aria-hidden="true"></div>
 
-        <!-- VERIFICATION / SHARE SCREEN -->
-        <div id="verification-screen" class="verification-content hidden">
-            <p class="highlight-green" style="text-align: center; margin-bottom: 2rem;">Congratulations!</p>
-            
-            <p>Complete This Verification Process to Unlock the <strong class="highlight-green">2027 Jamb CBT Test Question</strong></p>
-            
-            <p>How to get it:</p>
-            
-            <p>1. Share with 5 groups / 20 friends via WHATSAPP (click the "WhatsApp" icon below)<br><br>
-            2. Click "UNLOCK QUESTIONS" to Continue</p>
+                <div class="quiz-body">
+                    <article class="question-card">
+                        <div class="question-meta">
+                            <span class="subject-pill"><span class="subject-dot" aria-hidden="true"></span><span id="subject-name">Use of English</span></span>
+                            <span class="question-tag">UTME style</span>
+                        </div>
+                        <h2 class="question-text" id="question-text">Loading question…</h2>
+                        <div class="options" id="options-container"></div>
+                        <div class="feedback" id="feedback-banner" role="status" aria-live="polite" hidden></div>
+                    </article>
+                </div>
 
-            <button class="btn whatsapp-btn" id="share-btn">Share on WhatsApp</button>
+                <div class="action-bar">
+                    <button type="button" class="btn btn-primary" id="submit-btn" disabled>
+                        <span id="submit-label">Check answer</span>
+                        <svg class="btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                    </button>
+                </div>
+            </section>
 
-            <p class="progress-text">Share until the blue bar is full!</p>
+            <!-- ============================================================
+                 VERIFICATION / SHARE UNLOCK
+                 ============================================================ -->
+            <section id="verification-screen" class="screen" aria-label="Unlock full test">
+                <div class="verify-wrap">
+                    <div class="verify-head">
+                        <span class="step-pill">Final step</span>
+                        <div class="unlock-visual" aria-hidden="true">
+                            <span class="orbit-dot orbit-a"></span>
+                            <span class="orbit-dot orbit-b"></span>
+                            <div class="unlock-ring">
+                                <div class="unlock-core">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="5" y="10.5" width="14" height="10" rx="3"/>
+                                        <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>
+                                        <circle cx="12" cy="15.5" r="1.2" fill="currentColor" stroke="none"/>
+                                    </svg>
+                                </div>
+                            </div>
+                            <span class="orbit-badge">4/4 DONE</span>
+                        </div>
+                    </div>
 
-            <div class="progress-container">
-                <div class="progress-bar" id="share-progress"></div>
-            </div>
+                    <h1 class="verify-title">Unlock your <em>full CBT test</em></h1>
+                    <p class="verify-desc">Share with <strong>5 groups or 20 friends</strong> on WhatsApp to unlock the complete 2027 practice test.</p>
 
-            <button class="btn unlock-btn" id="unlock-btn" disabled>UNLOCK QUESTION</button>
-        </div>
+                    <div class="share-card">
+                        <div class="share-meta">
+                            <span class="share-label">Sharing progress</span>
+                        </div>
+                        <div class="share-bar" id="share-track" role="progressbar" aria-label="Sharing progress" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0">
+                            <div class="share-fill" id="share-progress"></div>
+                        </div>
+                        <p class="progress-text" id="progress-text">Tap share to begin — fill the bar to unlock.</p>
 
-        <!-- SUCCESS SCREEN -->
-        <div id="success-screen" class="hidden" style="text-align: center; padding: 2rem 0;">
-            <div style="font-size: 4rem; color: var(--jamb-green); margin-bottom: 1rem;">✓</div>
-            <h2 style="color: #0f172a; margin-bottom: 0.5rem;">Verification Complete!</h2>
-            <p style="color: var(--text-muted); margin-bottom: 2rem;">You have successfully unlocked the full 2027 JAMB CBT Test.</p>
-            <button class="btn" onclick="window.location.reload()" style="width: 100%;">Start Full Test</button>
-        </div>
+                        <button type="button" class="btn whatsapp-btn" id="share-btn">
+                            <svg class="wa-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>
+                            <span class="btn-spinner" aria-hidden="true"></span>
+                            <span id="share-label">Share on WhatsApp</span>
+                        </button>
 
+                        <button type="button" class="btn unlock-btn" id="unlock-btn" disabled>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="5" y="10.5" width="14" height="10" rx="3"/>
+                                <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>
+                            </svg>
+                            <span id="unlock-label">Unlock full test</span>
+                        </button>
+
+                        <p class="share-note">Only shares to new chats and groups count.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================================
+                 SUCCESS
+                 ============================================================ -->
+            <section id="success-screen" class="screen" aria-label="Unlocked">
+                <div class="success-wrap">
+                    <div class="success-seal" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5L19.5 6.5"/></svg>
+                    </div>
+                    <span class="success-kicker">Verification complete</span>
+                    <h1>You’re <em>in!</em></h1>
+                    <p>You’ve unlocked the full 2027 JAMB CBT practice test. Keep going — your big day is getting closer.</p>
+                    <button type="button" class="btn" id="start-full-btn">
+                        <span>Start full test</span>
+                        <svg class="btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                    </button>
+                </div>
+            </section>
+
+        </main>
     </div>
 
-    <div class="jamb-footer">
-        <div class="jamb-logo-container">
-            <img src="jamb-logo.png" alt="JAMB Logo" class="jamb-logo-img">
-        </div>
-
-        <div class="countdown-title">JAMB EXAM DATE COUNTDOWN</div>
-        <div class="timer" id="timer">
-            <div class="time-box"><span class="time-val" id="days">00</span><span class="time-label">Days</span></div>
-            <div class="time-box"><span class="time-val" id="hours">00</span><span class="time-label">Hrs</span></div>
-            <div class="time-box"><span class="time-val" id="minutes">00</span><span class="time-label">Mins</span></div>
-            <div class="time-box"><span class="time-val" id="seconds">00</span><span class="time-label">Secs</span></div>
-        </div>
-        <div class="exam-date" id="exam-date-display"></div>
-    </div>
-
-    <div class="modal-overlay" id="warning-modal">
-        <div class="modal-content">
-            <div class="modal-icon">⚠️</div>
-            <h3>Wait a moment!</h3>
-            <p>Sharing to groups, friends, or chats you have previously sent to <strong>does not count</strong>. You must share to <strong>new chats and groups</strong> every time to unlock the test.</p>
-            <button class="modal-btn" id="close-modal-btn">I Understand</button>
-        </div>
-    </div>
-
-    <button class="admin-fab" id="admin-fab">📊 Admin Traffic</button>
-
-    <div class="modal-overlay" id="admin-modal">
-        <div class="admin-panel">
-            <h3>
-                <span>📈 Traffic & Analytics Panel</span>
-                <span style="font-size:0.75rem; color:#94a3b8;">PIN: 2027</span>
-            </h3>
-
-            <div id="admin-auth-box">
-                <p style="font-size:0.9rem; color:#cbd5e1; margin-bottom:0.8rem;">Enter Admin PIN to view live traffic stats:</p>
-                <input type="password" id="admin-pin-input" placeholder="Enter PIN (default: 2027)" style="width:100%; padding:0.7rem; border-radius:6px; border:1px solid #334155; background:#1e293b; color:#fff; margin-bottom:0.8rem;">
-                <button class="admin-btn admin-btn-close" id="admin-login-btn" style="background:#38bdf8; color:#0f172a;">Unlock Panel</button>
+<!-- ================================================================
+         WARNING DIALOG
+         ================================================================ -->
+    <div class="modal-overlay" id="warning-modal" aria-hidden="true">
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="warning-title">
+            <div class="modal-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 4.5l8.5 14.5h-17z"/>
+                    <path d="M12 10v4"/>
+                    <circle cx="12" cy="16.8" r="0.7" fill="currentColor" stroke="none"/>
+                </svg>
             </div>
+            <span class="modal-kicker">One quick thing</span>
+            <h3 id="warning-title">Make it count</h3>
+            <p>Sharing to groups, friends, or chats you’ve sent to before <strong>does not count</strong>. Each share must go to a <strong>new chat or group</strong> to unlock the test.</p>
+            <button type="button" class="btn modal-btn" id="close-modal-btn">Got it, continue</button>
+        </div>
+    </div>
+
+        <!-- ================================================================
+         OWNER-ONLY ANALYTICS (no visible launcher anywhere on the page)
+         ================================================================ -->
+    <div class="admin-overlay" id="admin-modal" aria-hidden="true">
+        <div class="admin-panel" role="dialog" aria-modal="true" aria-labelledby="admin-title">
+            <div class="admin-head">
+                <div>
+                    <span class="admin-kicker">Owner access</span>
+                    <h3 id="admin-title">Traffic &amp; analytics</h3>
+                </div>
+                <button type="button" class="admin-x" id="admin-top-close" aria-label="Close analytics panel">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                </button>
+            </div>
+
+            <form class="admin-auth" id="admin-auth-box" autocomplete="off">
+                <label for="admin-pin-input">Private PIN</label>
+                <div class="pin-row">
+                    <input type="password" id="admin-pin-input" inputmode="numeric" maxlength="12" placeholder="Enter PIN" aria-describedby="admin-error" autocomplete="off">
+                    <button type="submit" class="admin-submit" id="admin-login-btn">Unlock</button>
+                </div>
+                <p class="admin-error" id="admin-error" role="alert"></p>
+                <p class="admin-auth-hint">This panel is private and only opens through the owner gesture.</p>
+            </form>
 
             <div id="admin-stats-content" class="hidden">
                 <div class="admin-stats-grid">
-                    <div class="stat-card">
-                        <div class="label">Total Visits</div>
-                        <div class="value" id="stat-total-visits">0</div>
+                    <div class="admin-stat">
+                        <span class="admin-stat-label">Total visits</span>
+                        <strong id="stat-total-visits">0</strong>
                     </div>
-                    <div class="stat-card">
-                        <div class="label">Unique Visitors</div>
-                        <div class="value" id="stat-unique-visits">0</div>
+                    <div class="admin-stat">
+                        <span class="admin-stat-label">Unique visitors</span>
+                        <strong id="stat-unique-visits">0</strong>
                     </div>
-                    <div class="stat-card">
-                        <div class="label">Questions Answered</div>
-                        <div class="value" id="stat-questions">0</div>
+                    <div class="admin-stat">
+                        <span class="admin-stat-label">Questions answered</span>
+                        <strong id="stat-questions">0</strong>
                     </div>
-                    <div class="stat-card">
-                        <div class="label">Share Clicks</div>
-                        <div class="value" id="stat-shares">0</div>
+                    <div class="admin-stat">
+                        <span class="admin-stat-label">Share clicks</span>
+                        <strong id="stat-shares">0</strong>
                     </div>
                 </div>
 
-                <p style="font-size:0.85rem; color:#94a3b8; margin-bottom:0.4rem;">Recent Activity Log:</p>
+                <div class="admin-log-head">
+                    <span>Recent activity</span>
+                    <span class="admin-live">Live</span>
+                </div>
                 <div class="admin-log-box" id="admin-log-box"></div>
 
                 <div class="admin-actions">
-                    <button class="admin-btn admin-btn-danger" id="admin-reset-btn">Reset Stats</button>
-                    <button class="admin-btn admin-btn-close" id="admin-close-btn">Close Panel</button>
+                    <button type="button" class="admin-btn admin-btn-reset" id="admin-reset-btn">Reset stats</button>
+                    <button type="button" class="admin-btn admin-btn-close" id="admin-close-btn">Lock &amp; close</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <script>
-        // --- ADMIN TRAFFIC TRACKER ---
-        const ADMIN_PIN = "2027";
-        const STORAGE_KEY = "jamb2027_traffic_data";
-
-        function getVisitorId() {
-            let vid = localStorage.getItem("jamb2027_visitor_id");
-            if (!vid) {
-                vid = "VIS-" + Math.random().toString(36).substring(2, 8).toUpperCase();
-                localStorage.setItem("jamb2027_visitor_id", vid);
-            }
-            return vid;
-        }
-
-        function getTrafficData() {
-            let data = localStorage.getItem(STORAGE_KEY);
-            if (!data) {
-                return { totalVisits: 0, uniqueVisitors: [], questionsAnswered: 0, shareClicks: 0, logs: [] };
-            }
-            return JSON.parse(data);
-        }
-
-        function saveTrafficData(data) {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-        }
-
-        function logTrafficEvent(action) {
-            const data = getTrafficData();
-            const vid = getVisitorId();
-            const time = new Date().toLocaleString();
-
-            if (action === "PAGE_VISIT") {
-                data.totalVisits++;
-                if (!data.uniqueVisitors.includes(vid)) data.uniqueVisitors.push(vid);
-            } else if (action === "QUESTION_ANSWERED") {
-                data.questionsAnswered++;
-            } else if (action === "SHARE_CLICK") {
-                data.shareClicks++;
-            }
-
-            data.logs.unshift({ time, vid, action });
-            if (data.logs.length > 50) data.logs.pop();
-            saveTrafficData(data);
-            updateAdminUI();
-        }
-
-        function updateAdminUI() {
-            const data = getTrafficData();
-            document.getElementById("stat-total-visits").innerText = data.totalVisits;
-            document.getElementById("stat-unique-visits").innerText = data.uniqueVisitors.length;
-            document.getElementById("stat-questions").innerText = data.questionsAnswered;
-            document.getElementById("stat-shares").innerText = data.shareClicks;
-
-            const logBox = document.getElementById("admin-log-box");
-            logBox.innerHTML = data.logs.length
-                ? data.logs.map(l => `<div class="log-item"><span>${l.action} (${l.vid})</span><span>${l.time}</span></div>`).join("")
-                : `<div style="color:#64748b;">No traffic recorded yet.</div>`;
-        }
-
-        logTrafficEvent("PAGE_VISIT");
-
-        const adminFab = document.getElementById("admin-fab");
-        const adminModal = document.getElementById("admin-modal");
-        const adminAuthBox = document.getElementById("admin-auth-box");
-        const adminStatsContent = document.getElementById("admin-stats-content");
-        const adminPinInput = document.getElementById("admin-pin-input");
-        const adminLoginBtn = document.getElementById("admin-login-btn");
-        const adminCloseBtn = document.getElementById("admin-close-btn");
-        const adminResetBtn = document.getElementById("admin-reset-btn");
-
-        adminFab.addEventListener("click", () => adminModal.classList.add("active"));
-        adminLoginBtn.addEventListener("click", () => {
-            if (adminPinInput.value === ADMIN_PIN) {
-                adminAuthBox.classList.add("hidden");
-                adminStatsContent.classList.remove("hidden");
-                updateAdminUI();
-            } else {
-                alert("Incorrect PIN! Default PIN is 2027.");
-            }
-        });
-        adminCloseBtn.addEventListener("click", () => {
-            adminModal.classList.remove("active");
-            adminAuthBox.classList.remove("hidden");
-            adminStatsContent.classList.add("hidden");
-            adminPinInput.value = "";
-        });
-        adminResetBtn.addEventListener("click", () => {
-            if (confirm("Reset all traffic stats?")) {
-                localStorage.removeItem(STORAGE_KEY);
-                updateAdminUI();
-            }
-        });
-
-        // --- Countdown Logic ---
-        const targetDate = new Date("March 15, 2027 08:00:00").getTime();
-        document.getElementById('exam-date-display').innerText = new Date(targetDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
-
-        function updateCountdown() {
-            const now = new Date().getTime();
-            const diff = targetDate - now;
-            if (diff <= 0) return;
-
-            document.getElementById('days').innerText = String(Math.floor(diff / (1000 * 60 * 60 * 24))).padStart(2, '0');
-            document.getElementById('hours').innerText = String(Math.floor((diff / (1000 * 60 * 60)) % 24)).padStart(2, '0');
-            document.getElementById('minutes').innerText = String(Math.floor((diff / 1000 / 60) % 60)).padStart(2, '0');
-            document.getElementById('seconds').innerText = String(Math.floor((diff / 1000) % 60)).padStart(2, '0');
-        }
-        setInterval(updateCountdown, 1000);
-        updateCountdown();
-
-        // --- QUESTION BANK BY DEPARTMENT & SUBJECT (5 Questions per Subject, Full Core Subjects) ---
-        const questionBank = {
-            Science: {
-                "Use of English": [
-                    { question: "Choose the option that best completes the gap: If she ______ early, she would have caught the bus.", options: ["A. leaves", "B. had left", "C. leaving", "D. leave"], correct: 1 },
-                    { question: "Choose the synonym of the word 'Candid':", options: ["A. Deceptive", "B. Honest", "C. Rude", "D. Secretive"], correct: 1 },
-                    { question: "The antonym of 'Scarce' is:", options: ["A. Rare", "B. Plenty", "C. Limited", "D. Sparse"], correct: 1 },
-                    { question: "Identify the correct spelling:", options: ["A. Occassion", "B. Ocassion", "C. Occasion", "D. Occasionn"], correct: 2 },
-                    { question: "He is fond ______ football.", options: ["A. of", "B. for", "C. at", "D. with"], correct: 0 }
-                ],
-                "Mathematics": [
-                    { question: "If 2x + 5 = 15, what is the value of x?", options: ["A. 5", "B. 10", "C. 15", "D. 20"], correct: 0 },
-                    { question: "Simplify: (3x^2)(4x^3)", options: ["A. 12x^5", "B. 7x^5", "C. 12x^6", "D. 12x"], correct: 0 },
-                    { question: "The sum of angles in a triangle is:", options: ["A. 90°", "B. 180°", "C. 270°", "D. 360°"], correct: 1 },
-                    { question: "Find the mean of 2, 4, 6, 8, 10:", options: ["A. 5", "B. 6", "C. 7", "D. 8"], correct: 1 },
-                    { question: "What is 15% of 200?", options: ["A. 20", "B. 25", "C. 30", "D. 35"], correct: 2 }
-                ],
-                "Physics": [
-                    { question: "Which of the following is a unit of electric current?", options: ["A. Volt", "B. Ohm", "C. Ampere", "D. Watt"], correct: 2 },
-                    { question: "Speed is a scalar quantity while velocity is a:", options: ["A. Scalar", "B. Vector", "C. Constant", "D. Force"], correct: 1 },
-                    { question: "The acceleration due to gravity on Earth is approximately:", options: ["A. 5.8 m/s²", "B. 9.8 m/s²", "C. 12.5 m/s²", "D. 3.2 m/s²"], correct: 1 },
-                    { question: "Which law states that action and reaction are equal and opposite?", options: ["A. Newton's 1st Law", "B. Newton's 2nd Law", "C. Newton's 3rd Law", "D. Hooke's Law"], correct: 2 },
-                    { question: "Energy is measured in:", options: ["A. Newtons", "B. Joules", "C. Watts", "D. Pascals"], correct: 1 }
-                ],
-                "Chemistry": [
-                    { question: "What is the chemical symbol for Sodium?", options: ["A. So", "B. Na", "C. Sd", "D. N"], correct: 1 },
-                    { question: "The pH of a neutral solution at 25°C is:", options: ["A. 0", "B. 5", "C. 7", "D. 14"], correct: 2 },
-                    { question: "Which gas is most abundant in the Earth's atmosphere?", options: ["A. Oxygen", "B. Nitrogen", "C. Carbon dioxide", "D. Hydrogen"], correct: 1 },
-                    { question: "The atomic number of Carbon is:", options: ["A. 4", "B. 6", "C. 8", "D. 12"], correct: 1 },
-                    { question: "Which of these is an alkali metal?", options: ["A. Calcium", "B. Potassium", "C. Iron", "D. Copper"], correct: 1 }
-                ],
-                "Biology": [
-                    { question: "The basic unit of life is the:", options: ["A. Atom", "B. Tissue", "C. Cell", "D. Organ"], correct: 2 },
-                    { question: "Photosynthesis takes place in the:", options: ["A. Mitochondria", "B. Chloroplast", "C. Ribosome", "D. Nucleus"], correct: 1 },
-                    { question: "Which blood cells fight infection?", options: ["A. Red blood cells", "B. White blood cells", "C. Platelets", "D. Plasma"], correct: 1 },
-                    { question: "The genetic material in living organisms is:", options: ["A. RNA", "B. DNA", "C. Protein", "D. Lipid"], correct: 1 },
-                    { question: "Which organ pumps blood round the human body?", options: ["A. Liver", "B. Lungs", "C. Heart", "D. Kidney"], correct: 2 }
-                ]
-            },
-            Art: {
-                "Use of English": [
-                    { question: "Choose the synonym of 'Candid':", options: ["A. Deceptive", "B. Honest", "C. Rude", "D. Secretive"], correct: 1 },
-                    { question: "Choose the antonym of 'Scarce':", options: ["A. Rare", "B. Plenty", "C. Limited", "D. Sparse"], correct: 1 },
-                    { question: "If she ______ early, she would have caught the bus.", options: ["A. leaves", "B. had left", "C. leaving", "D. leave"], correct: 1 },
-                    { question: "He is fond ______ football.", options: ["A. of", "B. for", "C. at", "D. with"], correct: 0 },
-                    { question: "Identify the correct spelling:", options: ["A. Occassion", "B. Ocassion", "C. Occasion", "D. Occasionn"], correct: 2 }
-                ],
-                "Literature in English": [
-                    { question: "A figure of speech comparing two things using 'like' or 'as' is a:", options: ["A. Metaphor", "B. Simile", "C. Personification", "D. Hyperbole"], correct: 1 },
-                    { question: "The main character in a literary work is called the:", options: ["A. Antagonist", "B. Protagonist", "C. Narrator", "D. Foil"], correct: 1 },
-                    { question: "A poem of 14 lines is called a:", options: ["A. Ballad", "B. Sonnet", "C. Ode", "D. Epic"], correct: 1 },
-                    { question: "The contrast between expectation and reality is known as:", options: ["A. Irony", "B. Symbolism", "C. Allusion", "D. Metonymy"], correct: 0 },
-                    { question: "Who wrote 'Things Fall Apart'?", options: ["A. Wole Soyinka", "B. Chinua Achebe", "C. Ngugi wa Thiong'o", "D. Chimamanda Ngozi Adichie"], correct: 1 }
-                ],
-                "Government": [
-                    { question: "Democracy is best defined as government by the:", options: ["A. Military", "B. People", "C. Elite", "D. Monarchy"], correct: 1 },
-                    { question: "The three arms of government are:", options: ["A. Executive, Legislature, Judiciary", "B. Federal, State, Local", "C. Army, Police, Customs", "D. Senate, House, Court"], correct: 0 },
-                    { question: "Nigeria gained independence in:", options: ["A. 1957", "B. 1960", "C. 1963", "D. 1966"], correct: 1 },
-                    { question: "A constitution that can be easily amended is known as:", options: ["A. Rigid", "B. Flexible", "C. Unitary", "D. Federal"], correct: 1 },
-                    { question: "The principle of separation of powers was propounded by:", options: ["A. John Locke", "B. Baron de Montesquieu", "C. Thomas Hobbes", "D. Karl Marx"], correct: 1 }
-                ],
-                "History": [
-                    { question: "The Berlin Conference of 1884–1885 was convened to:", options: ["A. End WWI", "B. Partition Africa", "C. Abolish slavery", "D. Form the UN"], correct: 1 },
-                    { question: "The ancient kingdom famous for bronze casting in Nigeria is:", options: ["A. Oyo", "B. Benin", "C. Kanem-Bornu", "D. Nok"], correct: 1 },
-                    { question: "Which European country colonized Nigeria?", options: ["A. France", "B. Britain", "C. Portugal", "D. Germany"], correct: 1 },
-                    { question: "The amalgamation of Northern and Southern Protectorates occurred in:", options: ["A. 1900", "B. 1914", "C. 1946", "D. 1960"], correct: 1 },
-                    { question: "The trans-Saharan trade involved the exchange of gold and:", options: ["A. Rubber", "B. Salt", "C. Timber", "D. Coal"], correct: 1 }
-                ],
-                "Christian Religious Studies": [
-                    { question: "How many books are in the Bible?", options: ["A. 60", "B. 66", "C. 72", "D. 80"], correct: 1 },
-                    { question: "Who led the Israelites out of Egypt?", options: ["A. Abraham", "B. Moses", "C. David", "D. Joshua"], correct: 1 },
-                    { question: "Jesus was born in:", options: ["A. Nazareth", "B. Bethlehem", "C. Jerusalem", "D. Jericho"], correct: 1 },
-                    { question: "The first book of the New Testament is:", options: ["A. Mark", "B. Matthew", "C. Luke", "D. John"], correct: 1 },
-                    { question: "Who betrayed Jesus for thirty pieces of silver?", options: ["A. Peter", "B. Judas Iscariot", "C. Thomas", "D. John"], correct: 1 }
-                ]
-            },
-            Commercial: {
-                "Use of English": [
-                    { question: "Choose the synonym of 'Candid':", options: ["A. Deceptive", "B. Honest", "C. Rude", "D. Secretive"], correct: 1 },
-                    { question: "The antonym of 'Scarce' is:", options: ["A. Rare", "B. Plenty", "C. Limited", "D. Sparse"], correct: 1 },
-                    { question: "Identify the correct spelling:", options: ["A. Occassion", "B. Ocassion", "C. Occasion", "D. Occasionn"], correct: 2 },
-                    { question: "He is fond ______ football.", options: ["A. of", "B. for", "C. at", "D. with"], correct: 0 },
-                    { question: "If she ______ early, she would have caught the bus.", options: ["A. leaves", "B. had left", "C. leaving", "D. leave"], correct: 1 }
-                ],
-                "Mathematics": [
-                    { question: "If 2x + 5 = 15, what is the value of x?", options: ["A. 5", "B. 10", "C. 15", "D. 20"], correct: 0 },
-                    { question: "What is 15% of 200?", options: ["A. 20", "B. 25", "C. 30", "D. 35"], correct: 2 },
-                    { question: "Find the simple interest on ₦10,000 for 2 years at 5% per annum:", options: ["A. ₦500", "B. ₦1,000", "C. ₦1,500", "D. ₦2,000"], correct: 1 },
-                    { question: "Find the mean of 2, 4, 6, 8, 10:", options: ["A. 5", "B. 6", "C. 7", "D. 8"], correct: 1 },
-                    { question: "The sum of angles in a triangle is:", options: ["A. 90°", "B. 180°", "C. 270°", "D. 360°"], correct: 1 }
-                ],
-                "Economics": [
-                    { question: "Economics is best defined as the study of:", options: ["A. Money", "B. Scarcity and choice", "C. Business", "D. Trade"], correct: 1 },
-                    { question: "The law of demand states that, all things being equal, as price rises, quantity demanded:", options: ["A. Rises", "B. Falls", "C. Stays constant", "D. Doubles"], correct: 1 },
-                    { question: "A market with only one seller is called a:", options: ["A. Monopoly", "B. Oligopoly", "C. Duopoly", "D. Perfect competition"], correct: 0 },
-                    { question: "GDP stands for:", options: ["A. General Domestic Price", "B. Gross Domestic Product", "C. Gross Development Plan", "D. General Demand Pattern"], correct: 1 },
-                    { question: "Opportunity cost is the:", options: ["A. Cost of production", "B. Next best alternative forgone", "C. Total revenue", "D. Fixed cost"], correct: 1 }
-                ],
-                "Commerce": [
-                    { question: "Trade between two countries is known as:", options: ["A. Home trade", "B. Foreign trade", "C. Retail trade", "D. Wholesale trade"], correct: 1 },
-                    { question: "A document used to correct an undercharge in an invoice is a:", options: ["A. Credit note", "B. Debit note", "C. Receipt", "D. Voucher"], correct: 1 },
-                    { question: "Which of these is an aid to trade?", options: ["A. Insurance", "B. Manufacturing", "C. Farming", "D. Mining"], correct: 0 },
-                    { question: "A person who buys goods in large quantities from producers and sells to retailers is a:", options: ["A. Consumer", "B. Wholesaler", "C. Retailer", "D. Agent"], correct: 1 },
-                    { question: "The main aim of a business organization is to:", options: ["A. Provide charity", "B. Make profit", "C. Increase taxes", "D. Employ everyone"], correct: 1 }
-                ],
-                "Financial Accounting": [
-                    { question: "The accounting equation is:", options: ["A. Assets = Liabilities + Capital", "B. Assets = Capital - Liabilities", "C. Capital = Assets + Liabilities", "D. Liabilities = Assets + Capital"], correct: 0 },
-                    { question: "A trial balance is prepared to check:", options: ["A. Profit", "B. Arithmetical accuracy of ledger accounts", "C. Bank balance", "D. Stock value"], correct: 1 },
-                    { question: "Double entry principle states that every debit has a corresponding:", options: ["A. Debit", "B. Credit", "C. Balance", "D. Asset"], correct: 1 },
-                    { question: "Which of these is a current asset?", options: ["A. Land", "B. Stock", "C. Machinery", "D. Goodwill"], correct: 1 },
-                    { question: "Depreciation is an example of:", options: ["A. Capital expenditure", "B. Revenue expenditure", "C. Non-expense", "D. Liability"], correct: 1 }
-                ]
-            }
-        };
-
-        // Full Core Subjects per Department (5 each)
-        const deptSubjects = {
-            Science: ["Use of English", "Mathematics", "Physics", "Chemistry", "Biology"],
-            Art: ["Use of English", "Literature in English", "Government", "History", "Christian Religious Studies"],
-            Commercial: ["Use of English", "Mathematics", "Economics", "Commerce", "Financial Accounting"]
-        };
-
-        function shuffleArray(arr) {
-            const copy = [...arr];
-            for (let i = copy.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [copy[i], copy[j]] = [copy[j], copy[i]];
-            }
-            return copy;
-        }
-
-        let activeDepartment = "Science";
-        let quizQueue = [];
-        let currentQuestionIndex = 0;
-        let isAnswerChecked = false;
-        let answeredCount = 0;
-        const questionsBeforeVerification = 4; // 4 randomly chosen core subjects = 4 questions total
-
-        const deptScreen = document.getElementById('dept-screen');
-        const quizScreen = document.getElementById('quiz-screen');
-        const verificationScreen = document.getElementById('verification-screen');
-        const successScreen = document.getElementById('success-screen');
-        const subjectBadge = document.getElementById('subject-badge');
-        const questionCounter = document.getElementById('question-counter');
-        const questionText = document.getElementById('question-text');
-        const optionsContainer = document.getElementById('options-container');
-        const submitBtn = document.getElementById('submit-btn');
-        const feedbackBanner = document.getElementById('feedback-banner');
-
-        function startDepartment(dept) {
-            activeDepartment = dept;
-            deptScreen.classList.add('hidden');
-            quizScreen.classList.remove('hidden');
-            currentQuestionIndex = 0;
-            answeredCount = 0;
-            quizQueue = [];
-
-            // 1. Randomly pick 4 core subjects out of all department core subjects (e.g. 4 out of 5)
-            const allCoreSubjects = deptSubjects[dept];
-            const chosenSubjects = shuffleArray(allCoreSubjects).slice(0, 4);
-
-            // 2. From each chosen subject, pick 1 random question
-            chosenSubjects.forEach(subject => {
-                const pool = questionBank[dept][subject];
-                const randomQ = pool[Math.floor(Math.random() * pool.length)];
-                quizQueue.push({
-                    subject,
-                    question: randomQ.question,
-                    options: randomQ.options,
-                    correct: randomQ.correct
-                });
-            });
-
-            // 3. Shuffle the 4 subject questions order
-            quizQueue = shuffleArray(quizQueue);
-
-            loadQuestion();
-        }
-
-        function loadQuestion() {
-            if (currentQuestionIndex >= quizQueue.length) {
-                showVerification();
-                return;
-            }
-
-            isAnswerChecked = false;
-            const q = quizQueue[currentQuestionIndex];
-            subjectBadge.innerText = `${activeDepartment} • ${q.subject}`;
-            questionCounter.innerText = `Question ${currentQuestionIndex + 1} of ${quizQueue.length}`;
-            questionText.innerText = q.question;
-
-            feedbackBanner.className = 'feedback-banner';
-            feedbackBanner.innerText = '';
-
-            optionsContainer.innerHTML = '';
-            q.options.forEach((opt, index) => {
-                const label = document.createElement('label');
-                label.className = 'option-label';
-                label.dataset.index = index;
-                label.innerHTML = `
-                    <input type="radio" name="answer" value="${index}">
-                    <span class="custom-radio"></span>
-                    <span>${opt}</span>
-                `;
-                optionsContainer.appendChild(label);
-            });
-
-            submitBtn.disabled = true;
-            submitBtn.innerText = 'Check Answer';
-
-            document.querySelectorAll('input[name="answer"]').forEach(radio => {
-                radio.addEventListener('change', () => {
-                    if (!isAnswerChecked) submitBtn.disabled = false;
-                });
-            });
-        }
-
-        submitBtn.addEventListener('click', () => {
-            if (!isAnswerChecked) {
-                const selectedRadio = document.querySelector('input[name="answer"]:checked');
-                if (!selectedRadio) return;
-
-                const selectedIndex = Number(selectedRadio.value);
-                const q = quizQueue[currentQuestionIndex];
-                const labels = optionsContainer.querySelectorAll('.option-label');
-
-                isAnswerChecked = true;
-                logTrafficEvent("QUESTION_ANSWERED");
-
-                labels.forEach((label, idx) => {
-                    label.classList.add('disabled-opt');
-                    if (idx === q.correct) label.classList.add('correct-answer');
-                    if (idx === selectedIndex && selectedIndex !== q.correct) label.classList.add('wrong-answer');
-                });
-
-                if (selectedIndex === q.correct) {
-                    feedbackBanner.className = 'feedback-banner show correct';
-                    feedbackBanner.innerText = `✅ Correct! You selected ${q.options[q.correct]}.`;
-                } else {
-                    feedbackBanner.className = 'feedback-banner show wrong';
-                    feedbackBanner.innerText = `❌ Wrong! The correct answer is ${q.options[q.correct]}.`;
-                }
-
-                answeredCount++;
-
-                if (answeredCount >= questionsBeforeVerification) {
-                    submitBtn.innerText = 'Continue to Verification →';
-                } else {
-                    submitBtn.innerText = 'Next Question →';
-                }
-            } else {
-                currentQuestionIndex++;
-
-                if (answeredCount >= questionsBeforeVerification) {
-                    showVerification();
-                } else if (currentQuestionIndex < quizQueue.length) {
-                    loadQuestion();
-                } else {
-                    showVerification();
-                }
-            }
-        });
-
-        function showVerification() {
-            quizScreen.classList.add('hidden');
-            verificationScreen.classList.remove('hidden');
-        }
-
-        const shareBtn = document.getElementById('share-btn');
-        const shareProgress = document.getElementById('share-progress');
-        const unlockBtn = document.getElementById('unlock-btn');
-        const warningModal = document.getElementById('warning-modal');
-        const closeModalBtn = document.getElementById('close-modal-btn');
-
-        let shareClicks = 0;
-        const maxClicks = 8;
-        let isWaiting = false;
-
-        const websiteURL = "https://jamb2027-cbt-test.online";
-        const customMessage = `*JAMB 2027 FREE CBT TEST*🔥💯\n\n*TEST YOUR BRAIN AND GET READY FOR JAMB 2027* 👇\n${websiteURL}`;
-        const encodedMessage = encodeURIComponent(customMessage);
-
-        closeModalBtn.addEventListener('click', () => warningModal.classList.remove('active'));
-
-        shareBtn.addEventListener('click', () => {
-            if (shareClicks >= maxClicks || isWaiting) return;
-
-            isWaiting = true;
-            shareBtn.style.opacity = '0.7';
-            shareBtn.innerText = 'Waiting...';
-            logTrafficEvent("SHARE_CLICK");
-
-            const actionStep = shareClicks % 4;
-            if (actionStep === 0) {
-                window.open("https://whatsapp.com/channel/0029Vb8TtA8EVccNvTRmUI2u", '_blank');
-            } else if (actionStep === 1) {
-                window.open(`https://wa.me/?text=${encodedMessage}`, '_blank');
-            } else if (actionStep === 2) {
-                window.open("https://whatsapp.com/channel/0029Vb8HCZE6rsR1fthNok1P", '_blank');
-            } else if (actionStep === 3) {
-                window.open(`https://wa.me/?text=${encodedMessage}`, '_blank');
-            }
-
-            setTimeout(() => {
-                shareClicks++;
-
-                if (shareClicks > 0 && shareClicks % 3 === 0 && shareClicks < maxClicks) {
-                    warningModal.classList.add('active');
-                }
-
-                const progressPercentage = (shareClicks / maxClicks) * 100;
-                shareProgress.style.width = `${progressPercentage}%`;
-
-                if (shareClicks >= maxClicks) {
-                    unlockBtn.disabled = false;
-                    shareBtn.innerText = 'Verification Complete';
-                    shareBtn.style.backgroundColor = '#a0aec0';
-                    shareBtn.style.cursor = 'default';
-                } else {
-                    shareBtn.style.opacity = '1';
-                    shareBtn.innerText = 'Share on WhatsApp';
-                    isWaiting = false;
-                }
-            }, 3500);
-        });
-
-        unlockBtn.addEventListener('click', () => {
-            verificationScreen.classList.add('hidden');
-            successScreen.classList.remove('hidden');
-            window.open("https://t.me/freewassceditto", '_blank');
-            setTimeout(() => {
-                window.location.href = "https://jamb-lab.vercel.app";
-            }, 1000);
-        });
-    </script>
+    <script src="questions.js" defer></script>
+    <script src="app.js" defer></script>
 </body>
 </html>
