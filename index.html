@@ -655,23 +655,22 @@
         <!-- DEPARTMENT SELECTION SCREEN -->
         <div id="dept-screen">
             <h2 class="dept-title">Select Your Department</h2>
-            <p class="dept-subtitle">You will get 1 random question from each of your 4 core subjects (4 questions total)</p>
-
+           
             <div class="dept-grid">
                 <div class="dept-card" onclick="startDepartment('Science')">
                     <div class="dept-icon">🔬</div>
                     <div class="dept-name">Science</div>
-                    <div class="dept-subjects">English, Math, Physics, Chemistry</div>
+                    <div class="dept-subjects">English, Math, Physics, Chemistry, Biology</div>
                 </div>
                 <div class="dept-card" onclick="startDepartment('Art')">
                     <div class="dept-icon">📚</div>
                     <div class="dept-name">Art</div>
-                    <div class="dept-subjects">English, Literature, Government, History</div>
+                    <div class="dept-subjects">English, Literature, Government, History, CRS</div>
                 </div>
                 <div class="dept-card" onclick="startDepartment('Commercial')">
                     <div class="dept-icon">💼</div>
                     <div class="dept-name">Commercial</div>
-                    <div class="dept-subjects">English, Math, Economics, Commerce</div>
+                    <div class="dept-subjects">English, Math, Economics, Commerce, Accounting</div>
                 </div>
             </div>
         </div>
@@ -908,7 +907,7 @@
         setInterval(updateCountdown, 1000);
         updateCountdown();
 
-        // --- QUESTION BANK BY DEPARTMENT & SUBJECT (5 Questions per Subject) ---
+        // --- QUESTION BANK BY DEPARTMENT & SUBJECT (5 Questions per Subject, Full Core Subjects) ---
         const questionBank = {
             Science: {
                 "Use of English": [
@@ -938,6 +937,13 @@
                     { question: "Which gas is most abundant in the Earth's atmosphere?", options: ["A. Oxygen", "B. Nitrogen", "C. Carbon dioxide", "D. Hydrogen"], correct: 1 },
                     { question: "The atomic number of Carbon is:", options: ["A. 4", "B. 6", "C. 8", "D. 12"], correct: 1 },
                     { question: "Which of these is an alkali metal?", options: ["A. Calcium", "B. Potassium", "C. Iron", "D. Copper"], correct: 1 }
+                ],
+                "Biology": [
+                    { question: "The basic unit of life is the:", options: ["A. Atom", "B. Tissue", "C. Cell", "D. Organ"], correct: 2 },
+                    { question: "Photosynthesis takes place in the:", options: ["A. Mitochondria", "B. Chloroplast", "C. Ribosome", "D. Nucleus"], correct: 1 },
+                    { question: "Which blood cells fight infection?", options: ["A. Red blood cells", "B. White blood cells", "C. Platelets", "D. Plasma"], correct: 1 },
+                    { question: "The genetic material in living organisms is:", options: ["A. RNA", "B. DNA", "C. Protein", "D. Lipid"], correct: 1 },
+                    { question: "Which organ pumps blood round the human body?", options: ["A. Liver", "B. Lungs", "C. Heart", "D. Kidney"], correct: 2 }
                 ]
             },
             Art: {
@@ -968,6 +974,13 @@
                     { question: "Which European country colonized Nigeria?", options: ["A. France", "B. Britain", "C. Portugal", "D. Germany"], correct: 1 },
                     { question: "The amalgamation of Northern and Southern Protectorates occurred in:", options: ["A. 1900", "B. 1914", "C. 1946", "D. 1960"], correct: 1 },
                     { question: "The trans-Saharan trade involved the exchange of gold and:", options: ["A. Rubber", "B. Salt", "C. Timber", "D. Coal"], correct: 1 }
+                ],
+                "Christian Religious Studies": [
+                    { question: "How many books are in the Bible?", options: ["A. 60", "B. 66", "C. 72", "D. 80"], correct: 1 },
+                    { question: "Who led the Israelites out of Egypt?", options: ["A. Abraham", "B. Moses", "C. David", "D. Joshua"], correct: 1 },
+                    { question: "Jesus was born in:", options: ["A. Nazareth", "B. Bethlehem", "C. Jerusalem", "D. Jericho"], correct: 1 },
+                    { question: "The first book of the New Testament is:", options: ["A. Mark", "B. Matthew", "C. Luke", "D. John"], correct: 1 },
+                    { question: "Who betrayed Jesus for thirty pieces of silver?", options: ["A. Peter", "B. Judas Iscariot", "C. Thomas", "D. John"], correct: 1 }
                 ]
             },
             Commercial: {
@@ -998,15 +1011,22 @@
                     { question: "Which of these is an aid to trade?", options: ["A. Insurance", "B. Manufacturing", "C. Farming", "D. Mining"], correct: 0 },
                     { question: "A person who buys goods in large quantities from producers and sells to retailers is a:", options: ["A. Consumer", "B. Wholesaler", "C. Retailer", "D. Agent"], correct: 1 },
                     { question: "The main aim of a business organization is to:", options: ["A. Provide charity", "B. Make profit", "C. Increase taxes", "D. Employ everyone"], correct: 1 }
+                ],
+                "Financial Accounting": [
+                    { question: "The accounting equation is:", options: ["A. Assets = Liabilities + Capital", "B. Assets = Capital - Liabilities", "C. Capital = Assets + Liabilities", "D. Liabilities = Assets + Capital"], correct: 0 },
+                    { question: "A trial balance is prepared to check:", options: ["A. Profit", "B. Arithmetical accuracy of ledger accounts", "C. Bank balance", "D. Stock value"], correct: 1 },
+                    { question: "Double entry principle states that every debit has a corresponding:", options: ["A. Debit", "B. Credit", "C. Balance", "D. Asset"], correct: 1 },
+                    { question: "Which of these is a current asset?", options: ["A. Land", "B. Stock", "C. Machinery", "D. Goodwill"], correct: 1 },
+                    { question: "Depreciation is an example of:", options: ["A. Capital expenditure", "B. Revenue expenditure", "C. Non-expense", "D. Liability"], correct: 1 }
                 ]
             }
         };
 
-        // 4 Core Subjects per Department -> 1 question each = 4 questions total
+        // Full Core Subjects per Department (5 each)
         const deptSubjects = {
-            Science: ["Use of English", "Mathematics", "Physics", "Chemistry"],
-            Art: ["Use of English", "Literature in English", "Government", "History"],
-            Commercial: ["Use of English", "Mathematics", "Economics", "Commerce"]
+            Science: ["Use of English", "Mathematics", "Physics", "Chemistry", "Biology"],
+            Art: ["Use of English", "Literature in English", "Government", "History", "Christian Religious Studies"],
+            Commercial: ["Use of English", "Mathematics", "Economics", "Commerce", "Financial Accounting"]
         };
 
         function shuffleArray(arr) {
@@ -1023,7 +1043,7 @@
         let currentQuestionIndex = 0;
         let isAnswerChecked = false;
         let answeredCount = 0;
-        const questionsBeforeVerification = 4; // Exactly 4 questions (1 per subject) before task template
+        const questionsBeforeVerification = 4; // 4 randomly chosen core subjects = 4 questions total
 
         const deptScreen = document.getElementById('dept-screen');
         const quizScreen = document.getElementById('quiz-screen');
@@ -1044,10 +1064,13 @@
             answeredCount = 0;
             quizQueue = [];
 
-            const subjects = deptSubjects[dept];
-            subjects.forEach(subject => {
+            // 1. Randomly pick 4 core subjects out of all department core subjects (e.g. 4 out of 5)
+            const allCoreSubjects = deptSubjects[dept];
+            const chosenSubjects = shuffleArray(allCoreSubjects).slice(0, 4);
+
+            // 2. From each chosen subject, pick 1 random question
+            chosenSubjects.forEach(subject => {
                 const pool = questionBank[dept][subject];
-                // Pick exactly 1 random question per subject
                 const randomQ = pool[Math.floor(Math.random() * pool.length)];
                 quizQueue.push({
                     subject,
@@ -1057,7 +1080,7 @@
                 });
             });
 
-            // Shuffle the 4 subject questions so subjects appear in random order
+            // 3. Shuffle the 4 subject questions order
             quizQueue = shuffleArray(quizQueue);
 
             loadQuestion();
