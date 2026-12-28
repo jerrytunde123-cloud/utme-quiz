@@ -31,7 +31,7 @@
         // Android Chromium uses an intent:// URL instead, so the browser itself
         // falls back when WhatsApp is missing and no timer can race the prompt.
         linkFallbackMs: 1800,
-        websiteURL: 'https://utme-quiz-ten.vercel.app',
+        websiteURL: 'https://utme-quiz-2027.vercel.app',
         telegramURL: 'https://t.me/freewassceditto',
         redirectURL: 'https://jamb-lab.vercel.app',
         adminSalt: 'jamb27::owner::',
